@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tattoo & Piercing Consent Form - Ink Addicts Studio</title>
+    <style>
+        :root {
+            --primary: #d9534f;
+            --dark: #23272b;
+            --light: #f8f9fa;
+        }
+        body { font-family: sans-serif; line-height: 1.6; margin: 20px; background: var(--light); }
+        .container { max-width: 800px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1, h2 { color: var(--dark); text-align: center; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"], input[type="date"], select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .checkbox-group { display: flex; align-items: center; margin-bottom: 10px; }
+        .checkbox-group input { margin-right: 10px; }
+        canvas { border: 1px solid #000; width: 100%; height: 150px; background: #fff; touch-action: none; }
+        button { background: var(--primary); color: white; padding: 15px 20px; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-size: 16px; }
+        button:hover { opacity: 0.9; }
+        .id-capture { border: 2px dashed var(--primary); padding: 20px; text-align: center; background: #fff5f5; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Ink Addicts Studio</h1>
+    <h2>Client Consent & Waiver Form</h2>
+    
+    <form id="consentForm">
+        <h3>Step 1: Personal Information</h3>
+        <div class="form-group">
+            <label for="fullName">Full Legal Name</label>
+            <input type="text" id="fullName" required>
+        </div>
+        <div class="form-group">
+            <label for="dob">Date of Birth</label>
+            <input type="date" id="dob" required>
+        </div>
+        
+        <h3>Step 2: Government ID Verification</h3>
+        <div class="id-capture">
+            <label for="idPhoto">Please upload or snap a photo of your physical Government ID (Driver's License, Passport)</label>
+            <input type="file" id="idPhoto" accept="image/*" capture="environment" required>
+        </div>
+
+        <h3>Step 3: Medical Screening</h3>
+        <p>Please check if you have any of the following:</p>
+        <div class="checkbox-group"><input type="checkbox" id="med1"><label for="med1">Bleeding disorders or taking blood thinners</label></div>
+        <div class="checkbox-group"><input type="checkbox" id="med2"><label for="med2">Diabetes</label></div>
+        <div class="checkbox-group"><input type="checkbox" id="med3"><label for="med3">Skin diseases, lesions, or skin infections</label></div>
+        <div class="checkbox-group"><input type="checkbox" id="med4"><label for="med4">History of epilepsy, seizures, or fainting</label></div>
+        <div class="checkbox-group"><input type="checkbox" id="med5"><label for="med5">Allergies to latex, inks, or metals</label></div>
+        <div class="checkbox-group"><input type="checkbox" id="med6"><label for="med6">Pregnant or nursing</label></div>
+        <div class="form-group">
+            <label for="medNotes">Other relevant medical conditions</label>
+            <textarea id="medNotes" rows="3"></textarea>
+        </div>
+
+        <h3>Step 4: Liability Waiver & Signature</h3>
+        <p>I confirm that I am over 18 years of age, the information provided is accurate, and I assume all risks associated with receiving my tattoo.</p>
+        
+        <div class="form-group">
+            <label>Client Signature</label>
+            <canvas id="sigCanvas"></canvas>
+            <button type="button" onclick="clearSignature()" style="background:#6c757d; margin-top:5px; padding:5px;">Clear Signature</button>
+        </div>
+
+        <button type="submit">Submit Consent Form</button>
+    </form>
+</div>
+
+<script>
+    const canvas = document.getElementById('sigCanvas');
+    const ctx = canvas.getContext('2d');
+    let writing = false;
+
+    function startWriting(e) { writing = true; draw(e); }
+    function stopWriting() { writing = false; ctx.beginPath(); }
+    function draw(e) {
+        if(!writing) return;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#000';
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        ctx.lineTo(clientX - rect.left, clientY - rect.top);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(clientX - rect.left, clientY - rect.top);
+    }
+
+    canvas.addEventListener('mousedown', startWriting);
+    canvas.addEventListener('mouseup', stopWriting);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('touchstart', startWriting);
+    canvas.addEventListener('touchend', stopWriting);
+    canvas.addEventListener('touchmove', draw);
+
+    function clearSignature() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    document.getElementById('consentForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        alert('Form submitted successfully!');
+    });
+</script>
+
+</body>
+</html>
